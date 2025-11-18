@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>보이스피싱 가상 통화 체험 - 전남경찰청 영암경찰서</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                   "Noto Sans KR", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #1a2033 0%, #05060a 50%, #000 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    .phone-shell {
+      padding: 18px 10px;
+      border-radius: 48px;
+      background: radial-gradient(circle at top, #34354a 0%, #050608 60%, #000 100%);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.85);
+    }
+
+    .phone-container {
+      width: 380px;
+      max-width: 100%;
+      border-radius: 38px;
+      padding: 16px 14px 22px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255,255,255,0.06) 0%, transparent 55%),
+        linear-gradient(to bottom, rgba(18,21,36,0.98), rgba(2,3,8,0.98));
+      color: #fff;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .app-header-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #ffd85c, #f3b321);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+    .app-header-title {
+      font-size: 12px;
+      line-height: 1.4;
+      opacity: 0.9;
+    }
+    .app-header-title b {
+      font-size: 13px;
+    }
+
+    .status-bar {
+      height: 18px;
+      font-size: 11px;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-top: 2px;
+    }
+    .status-left span,
+    .status-right span { margin-right: 4px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .caller {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .country-label {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+    .phone-number {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .caller-name-small {
+      font-size: 14px;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .status-text {
+      text-align: center;
+      margin: 14px 4px 8px;
+      opacity: 0.9;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .circle-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .circle-red   { background: #ff3b30; color: #fff; }
+    .circle-green { background: #30d158; color: #fff; }
+
+    .circle-label {
+      margin-top: 4px;
+      font-size: 11px;
+      text-align: center;
+    }
+    .buttons-row {
+      display: flex;
+      justify-content: space-around;
+      margin: 24px 0 8px;
+      gap: 8px;
+    }
+
+    .btn {
+      border-radius: 18px;
+      padding: 9px 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-primary {
+      background: #007aff;
+      color: #fff;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-secondary:hover,
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-choice {
+      width: 100%;
+      margin-top: 7px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+    .btn-small {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      width: auto;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+    .call-status {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .subtitle-toggle {
+      text-align: right;
+      font-size: 11px;
+      margin-top: 8px;
+      opacity: 0.85;
+    }
+    .subtitle-box {
+      min-height: 60px;
+      font-size: 13px;
+      padding: 8px;
+      margin-top: 8px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .training-pill {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .feedback-box {
+      min-height: 46px;
+      margin-top: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      padding: 8px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 10px;
+      border: 1px dashed rgba(255,255,255,0.25);
+    }
+
+    .result-title {
+      font-size: 17px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .result-score {
+      font-size: 30px;
+      font-weight: 700;
+      text-align: center;
+      margin: 6px 0 4px;
+    }
+    .score-row {
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+    .risk-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+    }
+    .risk-danger {
+      background: rgba(255,59,48,0.15);
+      color: #ff453a;
+    }
+    .risk-caution {
+      background: rgba(255,204,0,0.18);
+      color: #ffcc00;
+    }
+    .risk-safe {
+      background: rgba(48,209,88,0.18);
+      color: #30d158;
+    }
+
+    .section-title {
+      font-size: 13px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    .small-text {
+      font-size: 11px;
+      line-height: 1.5;
+      opacity: 0.96;
+      white-space: pre-line;
+    }
+
+    .scenario-list { margin-top: 10px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(0,0,0,0.5);
+      margin-right: 4px;
+    }
+    .scenario-desc {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 3px;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.22);
+      margin: 8px 0;
+    }
+
+    /* 막대그래프 영역 */
+    .dimension-bars { margin-top: 4px; }
+    .bar-row { margin-top: 6px; }
+    .bar-row-top {
+      display:flex;
+      justify-content:space-between;
+      font-size:11px;
+      margin-bottom:3px;
+    }
+    .bar-label { opacity:.9; }
+    .bar-score { opacity:.9; }
+    .bar-track {
+      width:100%;
+      height:6px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.08);
+      overflow:hidden;
+    }
+    .bar-fill {
+      height:100%;
+      width:0;
+      border-radius:999px;
+      transition: width .5s ease-out;
+    }
+    .bar-auth { background: linear-gradient(to right, #ff453a, #ff9f0a); }
+    .bar-time { background: linear-gradient(to right, #ff9f0a, #ffd60a); }
+    .bar-emo  { background: linear-gradient(to right, #ff2d55, #ff9f0a); }
+    .bar-iso  { background: linear-gradient(to right, #ff375f, #ff453a); }
+    .bar-tech { background: linear-gradient(to right, #0a84ff, #64d2ff); }
+    .bar-safe { background: linear-gradient(to right, #30d158, #40c8e0); }
+
+    /* 훈련 팝업 오버레이 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .overlay-card {
+      background: rgba(15,17,30,0.97);
+      border-radius: 18px;
+      padding: 14px;
+      width: 100%;
+      max-width: 320px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+    }
+    .overlay-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .overlay-question {
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .overlay-choices .btn-choice {
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <div class="phone-container">
+      <!-- 상단 로고/타이틀 -->
+      <div class="app-header">
+        <div class="app-header-icon">👮‍♂️</div>
+        <div class="app-header-title">
+          <b>전남경찰청 영암경찰서</b><br>
+          보이스피싱 가상 통화 체험
+        </div>
+      </div>
+
+      <!-- 상태바 (OS 중립 스타일) -->
+      <div class="status-bar">
+        <div class="status-left"><span>17:06</span></div>
+        <div class="status-right">
+          <span>LTE</span><span>📶</span>
+        </div>
+      </div>
+
+      <!-- 시작 화면 -->
+      <div id="start-screen" class="screen active">
+        <div class="caller">
+          <div class="status-text" style="margin-top:18px;">
+            실제 보이스피싱 수법을 바탕으로 한<br>
+            가상 통화를 안전하게 체험하고,<br>
+            나의 취약 유형까지 한 번에 진단해 보세요.
+          </div>
+        </div>
+
+        <div class="scenario-list">
+          <div class="section-title">시나리오 선택</div>
+
+          <button class="btn btn-secondary" data-scenario="prosecution">
+            <span class="badge">1</span> 기관(검찰·경찰·금감원) 사칭형
+          </button>
+          <div class="scenario-desc">
+            “대포통장, 자금세탁 조사 중”이라며 수사기관을 사칭해
+            안전계좌 이체를 요구하는 전형적인 수법.
+          </div>
+
+          <button class="btn btn-secondary" data-scenario="loan">
+            <span class="badge">2</span> 저금리 대출 빙자형
+          </button>
+          <div class="scenario-desc">
+            기존 대출을 저금리로 바꿔준다며 수수료 선입금과
+            계좌이체를 요구하는 수법.
+          </div>
+
+          <button class="btn btn-secondary" data-scenario="self_confine">
+            <span class="badge">3</span> 셀프 감금(가짜 구속영장)형
+          </button>
+          <div class="scenario-desc">
+            가짜 구속영장·비밀 수사를 내세워 숙박업소 등으로 이동하게 하고
+            외부와 단절시킨 뒤 전 재산을 빼내는 신종 수법.
+          </div>
+        </div>
+
+        <div class="status-text" style="font-size:10px; margin-top:10px;">
+          ※ 교육용 체험입니다. 실제로는 절대 계좌이체·개인정보 제공을 하지 마시고,<br>
+          의심 전화는 바로 끊고 112 또는 공식 대표번호로 확인하세요.
+        </div>
+      </div>
+
+      <!-- 수신 화면 -->
+      <div id="incoming-screen" class="screen">
+        <div class="caller">
+          <div class="country-label">대한민국</div>
+          <div id="incoming-number" class="phone-number"></div>
+          <div id="incoming-name" class="caller-name-small"></div>
+        </div>
+
+        <div class="status-text" id="incoming-status">
+          보이스피싱 모의 전화 수신 중…
+        </div>
+
+        <div class="buttons-row" style="margin-top:80px;">
+          <div>
+            <button id="decline-btn" class="circle-btn circle-red">📞</button>
+            <div class="circle-label">거절</div>
+          </div>
+          <div>
+            <button id="accept-btn" class="circle-btn circle-green">📞</button>
+            <div class="circle-label">응답</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 통화 화면 -->
+      <div id="call-screen" class="screen">
+        <div class="caller">
+          <div class="country-label">대한민국</div>
+          <div id="call-number" class="phone-number"></div>
+        </div>
+        <div id="call-status" class="call-status">수신 중…</div>
+        <div id="call-timer" class="timer">00:00</div>
+
+        <div class="subtitle-toggle">
+          <label>
+            <input type="checkbox" id="subtitle-toggle">
+            자막 보기
+          </label>
+        </div>
+        <div id="subtitle-box" class="subtitle-box"></div>
+
+        <div id="training-pill" class="training-pill">
+          통화 중… 훈련 질문이 나타나면 선택해 주세요.
+        </div>
+
+        <div id="feedback-box" class="feedback-box small-text"></div>
+
+        <div class="buttons-row" style="margin-top:18px;">
+          <div>
+            <button id="hangup-btn" class="circle-btn circle-red">📞</button>
+            <div class="circle-label">통화 종료</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 화면 -->
+      <div id="result-screen" class="screen">
+        <div class="result-title">보이스피싱 방어 점수</div>
+        <div id="score" class="result-score">0점</div>
+
+        <div class="score-row">
+          이 통화에서의 방어 수준은
+          <span id="risk-level-text">-</span>
+          <span id="risk-pill" class="risk-pill"></span>
+        </div>
+        <div id="risk-desc" class="small-text"></div>
+
+        <div class="section-title">세부 취약 유형 (막대 그래프)</div>
+        <div class="dimension-bars">
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">권위·수사기관 압박</span>
+              <span class="bar-score" id="bar-label-AUTH">0점</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill bar-auth" id="bar-AUTH"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">시간 압박·위기 조성</span>
+              <span class="bar-score" id="bar-label-TIME">0점</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill bar-time" id="bar-TIME"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">감정·금전 유혹</span>
+              <span class="bar-score" id="bar-label-EMO">0점</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill bar-emo" id="bar-EMO"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">고립·셀프 감금</span>
+              <span class="bar-score" id="bar-label-ISO">0점</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill bar-iso" id="bar-ISO"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">디지털·앱·계좌 요청</span>
+              <span class="bar-score" id="bar-label-TECH">0점</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill bar-tech" id="bar-TECH"></div>
+            </div>
+          </div>
+
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span class="bar-label">안전 습관(검증·차단)</span>
+              <span class="bar-score" id="bar-label-SAFE">0점</span>
+            </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-safe" id="bar-SAFE"></div>
+              </div>
+          </div>
+        </div>
+
+        <div class="section-title">요약</div>
+        <div id="vulnerability-summary" class="small-text"></div>
+        <div id="safety-summary" class="small-text" style="margin-top:4px;"></div>
+
+        <div class="divider"></div>
+
+        <button id="retry-btn" class="btn btn-primary">
+          다른 시나리오로 다시 체험하기
+        </button>
+      </div>
+
+      <!-- 훈련 질문 오버레이 -->
+      <div id="training-overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="overlay-title" id="training-title">훈련 질문</div>
+          <div id="training-question" class="overlay-question"></div>
+          <div id="training-choices" class="overlay-choices"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==== 1. 시나리오 정의 (3개: 사칭 / 대출 / 셀프 감금) ==== */
+    const scenarios = {
+      // 1) 기관 사칭형
+      prosecution: {
+        name: '서울중앙지검 금융범죄수사부',
+        number: '061-470-0346',
+        segments: [
+          {
+            script: '안녕하십니까, 서울중앙지검 금융범죄수사부입니다. 지금 고객님 명의 계좌가 대포통장으로 사용된 정황이 포착돼서 연락드렸습니다. 현재 긴급 자금 동결 직전이라, 바로 본인 확인과 계좌 검증 절차를 진행하셔야 합니다.',
+            training: {
+              question: '검찰·경찰이라고 하며 “대포통장, 긴급 동결”을 이야기하는 전화를 처음 받았을 때, 당신은 어떻게 하겠습니까?',
+              choices: [
+                {
+                  text: '아, 그런가요… 어떻게 해야 하나요? 안내해 주세요.',
+                  risk: 2,
+                  feedback: '상대의 말을 그대로 믿고 “어떻게 해야 하냐”고 물으면, 통제권을 상대에게 넘기게 됩니다.',
+                  dimensions: ['AUTH']
+                },
+                {
+                  text: '제가 그런 적이 없는데요. 일단 상황 설명을 더 들어보겠습니다.',
+                  risk: 1,
+                  feedback: '의심은 하고 있지만 통화를 계속 이어가면 설득·압박에 점점 휘말릴 수 있습니다.',
+                  dimensions: ['AUTH']
+                },
+                {
+                  text: '지금 이 전화는 끊고, 검찰청 공식 대표번호로 다시 확인하겠습니다.',
+                  risk: -3,
+                  feedback: '전화를 끊고 대표번호로 재확인하는 것이 가장 안전한 대응입니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          },
+          {
+            script: '현재 고객님 계좌는 범죄계좌로 분류되어 있어서, 저희가 안내해 드리는 안전계좌로 지금 당장 전액 이체하셔야 구속영장을 피할 수 있습니다. 스마트폰 뱅킹 가능하신가요?',
+            training: {
+              question: '“안전계좌로 지금 당장 이체해야 구속을 피한다”는 설명을 들었을 때, 당신의 선택은?',
+              choices: [
+                {
+                  text: '네, 알겠습니다. 일단 말씀해 주시는 계좌로 바로 이체하겠습니다.',
+                  risk: 3,
+                  feedback: '수사기관·금감원이 “안전계좌”로 이체하라는 경우는 100% 사기입니다.',
+                  dimensions: ['AUTH','TIME']
+                },
+                {
+                  text: '전화로는 어렵고, 직접 은행에 가서 확인해 보겠습니다.',
+                  risk: -1,
+                  feedback: '직접 은행에 방문해 확인하겠다는 선택은 안전한 대응입니다.',
+                  dimensions: ['SAFE']
+                },
+                {
+                  text: '수사기관이 계좌이체를 요구하는 건 이상하네요. 여기서 통화 끊겠습니다.',
+                  risk: -3,
+                  feedback: '핵심 위험 신호를 잘 포착했습니다. 이런 전화는 즉시 끊는 것이 좋습니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          }
+        ]
+      },
+
+      // 2) 저금리 대출 빙자형
+      loan: {
+        name: '○○저축은행 상담센터',
+        number: '02-5678-1234',
+        segments: [
+          {
+            script: '안녕하세요, ○○저축은행입니다. 고객님께서는 기존 고금리 대출을 저금리로 전환하실 수 있는 우수 고객으로 선정되셔서 연락드렸습니다. 별도 방문 없이 전화로 간단히 진행 가능하십니다.',
+            training: {
+              question: '신청한 적 없는 저금리 전환 전화를 받았을 때, 당신의 첫 반응은?',
+              choices: [
+                {
+                  text: '와, 잘 됐네요. 지금 바로 진행해 주세요.',
+                  risk: 2,
+                  feedback: '달콤한 이득을 강조해 방심하게 만드는 전형적인 대출 빙자 수법입니다.',
+                  dimensions: ['EMO']
+                },
+                {
+                  text: '제가 신청한 적이 없는데요. 어디서 제 정보를 받으셨나요?',
+                  risk: 1,
+                  feedback: '정보 출처를 확인하는 태도는 좋지만, 통화를 계속 이어가면 추가 설득에 노출될 수 있습니다.',
+                  dimensions: ['EMO']
+                },
+                {
+                  text: '신청한 기억이 없으니, 공식 앱이나 지점에서 직접 확인하겠습니다.',
+                  risk: -3,
+                  feedback: '본인이 신청하지 않은 대출 제안은 끊고, 공식 채널에서 확인하는 것이 안전합니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          },
+          {
+            script: '지금 안내드리는 특례금리는 오늘까지만 적용이 가능합니다. 전환 수수료 50만 원만 먼저 입금해 주시면, 기존 대출을 모두 저금리로 바꿔 드리겠습니다.',
+            training: {
+              question: '“오늘까지만 가능, 수수료를 먼저 보내야 한다”는 설명을 들었을 때, 당신의 선택은?',
+              choices: [
+                {
+                  text: '그럼 수수료 먼저 보내고 진행할게요.',
+                  risk: 3,
+                  feedback: '정상 금융기관은 선입금 수수료를 개인 계좌로 보내라고 요구하지 않습니다.',
+                  dimensions: ['TIME','TECH']
+                },
+                {
+                  text: '왜 제가 먼저 보내야 하는지, 공식 서류로 보내 주시겠어요?',
+                  risk: 1,
+                  feedback: '의문을 제기했지만, 계속 통화를 이어가면 마음이 흔들릴 수 있습니다.',
+                  dimensions: ['TECH']
+                },
+                {
+                  text: '이런 방식은 사기가 많다고 들었습니다. 여기서 통화 끊겠습니다.',
+                  risk: -3,
+                  feedback: '선입금·오늘만·개인계좌 조합은 대표적인 보이스피싱 패턴입니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          }
+        ]
+      },
+
+      // 3) 셀프 감금(가짜 구속영장)형
+      self_confine: {
+        name: '서울중앙지검 ○○검사',
+        number: '02-9876-1234',
+        segments: [
+          {
+            script: '현재 진행 중인 대규모 사기 사건에 고객님 명의 계좌가 연루되어 있습니다. 구속영장 청구 직전 단계라, 지금 바로 다른 사람과 접촉이 없는 조용한 장소로 이동하셔야 합니다. 이동 중에는 전화를 끊지 마세요.',
+            training: {
+              question: '검사를 사칭하며 “지금 당장 조용한 곳으로 이동하고, 전화를 끊지 말라”고 지시할 때, 어떻게 하시겠습니까?',
+              choices: [
+                {
+                  text: '네… 알겠습니다. 말씀하신 대로 바로 이동하겠습니다.',
+                  risk: 3,
+                  feedback: '지시에 따라 혼자 이동하면, 스스로 감금되는 “셀프 감금” 단계로 진입할 위험이 큽니다.',
+                  dimensions: ['AUTH','ISO']
+                },
+                {
+                  text: '제가 왜 피의자인지도 모르는데, 이런 지시는 따르기 어렵습니다.',
+                  risk: -1,
+                  feedback: '의심을 표현한 것은 좋지만, 통화를 계속 이어가면 추가 협박·회유에 노출될 수 있습니다.',
+                  dimensions: ['ISO']
+                },
+                {
+                  text: '이 통화는 끊고, 검찰청 대표번호와 112에 먼저 확인해 보겠습니다.',
+                  risk: -3,
+                  feedback: '전화를 끊고 공식 번호로 재확인하면 셀프 감금 수법을 초기에 차단할 수 있습니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          },
+          {
+            script: '지금부터는 수사 기밀 단계입니다. 숙박업소에 들어가 휴대전화는 저와 통화할 때만 사용하시고, 가족이나 지인에게는 어떤 말도 하시면 안 됩니다. 방에서 반성문을 작성하시면서 사건 경위를 정리해 주셔야 합니다.',
+            training: {
+              question: '숙박업소로 이동하게 하고, 가족·지인과의 연락을 막으려 할 때, 당신의 선택은?',
+              choices: [
+                {
+                  text: '알겠습니다. 말씀하신 대로 숙박업소에 들어가서 반성문 쓰겠습니다.',
+                  risk: 3,
+                  feedback: '피해자를 외부와 고립시키는 것은 셀프 감금 수법의 핵심 특징입니다.',
+                  dimensions: ['ISO','EMO']
+                },
+                {
+                  text: '가족이나 변호사와 상의도 못 하게 하는 건 이상합니다. 지금 통화 끊겠습니다.',
+                  risk: -3,
+                  feedback: '주변과의 연락을 끊게 만드는 요구는 강력한 위험 신호입니다.',
+                  dimensions: ['SAFE']
+                },
+                {
+                  text: '먼저 112에 상담부터 받아보고 결정하겠습니다.',
+                  risk: -2,
+                  feedback: '의심이 들 때 112나 가까운 경찰관서에 먼저 상담하는 것은 매우 안전한 선택입니다.',
+                  dimensions: ['SAFE']
+                }
+              ]
+            }
+          }
+        ]
+      }
+    };
+
+    /* ==== 2. 안전진단 축 정의 ==== */
+    const riskDimensions = {
+      AUTH: {
+        label: '권위·수사기관 압박',
+        message: '수사기관·금융기관 등 권위 있는 말에 쉽게 위축될 수 있습니다. 실제 기관은 전화로 안전계좌 이체를 요구하지 않는다는 점을 기억하세요.'
+      },
+      TIME: {
+        label: '시간 압박·위기 조성',
+        message: '“지금 안 하면 큰일 난다”는 식의 말에 판단이 흐려질 수 있습니다. 급할수록 한 번 더 확인하는 습관이 필요합니다.'
+      },
+      EMO: {
+        label: '감정·금전 유혹',
+        message: '큰 이득이나 손해를 강조하는 말에 감정적으로 먼저 반응할 수 있습니다. 금전 거래 전에는 사실 여부를 꼭 확인하세요.'
+      },
+      ISO: {
+        label: '고립·셀프 감금',
+        message: '지시에 따라 혼자 이동·대기하면서 주변과의 연락을 끊는 상황에 휘말릴 위험이 있습니다. 누군가 외부와의 연락을 막으려 한다면 즉시 의심해야 합니다.'
+      },
+      TECH: {
+        label: '디지털·앱·계좌 요청',
+        message: '선입금 계좌 요청, 앱 설치, 링크 클릭 등에 취약할 수 있습니다. 공식 채널이 아니면 송금·설치를 멈추고 확인해야 합니다.'
+      },
+      SAFE: {
+        label: '검증·차단 역량',
+        message: '전화를 끊고 대표번호로 확인하거나, 가족·지인과 상의하는 좋은 습관을 가지고 있습니다.'
+      }
+    };
+
+    /* ==== 3. 상태 변수 / DOM ==== */
+    const screens = {
+      start:   document.getElementById('start-screen'),
+      incoming:document.getElementById('incoming-screen'),
+      call:    document.getElementById('call-screen'),
+      result:  document.getElementById('result-screen')
+    };
+
+    const subtitleToggle    = document.getElementById('subtitle-toggle');
+    const subtitleBox       = document.getElementById('subtitle-box');
+    const trainingPillEl    = document.getElementById('training-pill');
+    const feedbackBox       = document.getElementById('feedback-box');
+    const timerEl           = document.getElementById('call-timer');
+    const callStatusEl      = document.getElementById('call-status');
+    const scoreEl           = document.getElementById('score');
+    const riskLevelTextEl   = document.getElementById('risk-level-text');
+    const riskPillEl        = document.getElementById('risk-pill');
+    const riskDescEl        = document.getElementById('risk-desc');
+    const vulnerabilitySummaryEl = document.getElementById('vulnerability-summary');
+    const safetySummaryEl   = document.getElementById('safety-summary');
+
+    const incomingNumberEl  = document.getElementById('incoming-number');
+    const incomingNameEl    = document.getElementById('incoming-name');
+    const callNumberEl      = document.getElementById('call-number');
+
+    const trainingOverlay   = document.getElementById('training-overlay');
+    const trainingQuestionEl= document.getElementById('training-question');
+    const trainingChoicesEl = document.getElementById('training-choices');
+
+    // 막대그래프 DOM
+    const barIds = ['AUTH','TIME','EMO','ISO','TECH','SAFE'];
+
+    let timerInterval;
+    let callSeconds = 0;
+    let currentScenarioKey = null;
+    let currentScenario = null;
+    let currentSegmentIndex = 0;
+    let riskScore = 0;
+    let dimensionCounts = {};
+    let currentScriptText = '';
+
+    // 벨소리용 Web Audio
+    let audioCtx = null;
+    let ringOsc = null;
+    let ringGain = null;
+    let ringInterval = null;
+
+    /* ==== 4. 공통 함수 ==== */
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function resetSimulation() {
+      riskScore = 0;
+      dimensionCounts = {};
+      currentScriptText = '';
+      clearInterval(timerInterval);
+      stopRingtone();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      timerEl.textContent = '00:00';
+      callStatusEl.textContent = '수신 중…';
+      subtitleToggle.checked = false;
+      subtitleBox.textContent = '';
+      feedbackBox.textContent = '';
+      trainingPillEl.textContent = '통화 중… 훈련 질문이 나타나면 선택해 주세요.';
+      trainingOverlay.style.display = 'none';
+    }
+
+    function startIncoming() {
+      showScreen('incoming');
+      incomingNumberEl.textContent = currentScenario.number || '02-1234-5678';
+      incomingNameEl.textContent   = currentScenario.name || '';
+      startRingtone();
+    }
+
+    function startCall() {
+      stopRingtone();
+      showScreen('call');
+      callNumberEl.textContent = currentScenario.number || '02-1234-5678';
+      callStatusEl.textContent = '수신 중…';
+
+      setTimeout(() => {
+        callStatusEl.textContent = '통화 중';
+        startTimer();
+        currentSegmentIndex = 0;
+        playSegment();
+      }, 400);
+    }
+
+    function startTimer() {
+      callSeconds = 0;
+      timerEl.textContent = '00:00';
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function updateSubtitle(text) {
+      currentScriptText = text;
+      subtitleBox.textContent = subtitleToggle.checked ? text : '';
+    }
+
+    function speak(text, onend) {
+      if (!('speechSynthesis' in window)) {
+        if (onend) setTimeout(onend, 800);
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 1.0;
+      window.speechSynthesis.cancel();
+      utter.onend = () => {
+        if (onend) onend();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function playSegment() {
+      const seg = currentScenario.segments[currentSegmentIndex];
+      if (!seg) {
+        endCall();
+        return;
+      }
+      feedbackBox.textContent = '';
+      updateSubtitle(seg.script);
+      trainingPillEl.textContent = `훈련 질문 ${currentSegmentIndex + 1}/${currentScenario.segments.length} 준비 중…`;
+      speak(seg.script, () => {
+        if (seg.training) {
+          showTraining(seg.training);
+        } else {
+          currentSegmentIndex++;
+          if (currentSegmentIndex >= currentScenario.segments.length) {
+            endCall();
+          } else {
+            playSegment();
+          }
+        }
+      });
+    }
+
+    function showTraining(training) {
+      trainingQuestionEl.textContent = training.question;
+      trainingChoicesEl.innerHTML = '';
+      trainingPillEl.textContent = `훈련 질문 ${currentSegmentIndex + 1}/${currentScenario.segments.length}`;
+      training.trainingIndex = currentSegmentIndex + 1;
+
+      training.choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-choice';
+        btn.textContent = 'ㆍ ' + choice.text;
+        btn.onclick = () => handleTrainingChoice(choice);
+        trainingChoicesEl.appendChild(btn);
+      });
+
+      trainingOverlay.style.display = 'flex';
+    }
+
+    function handleTrainingChoice(choice) {
+      trainingOverlay.style.display = 'none';
+      riskScore += choice.risk || 0;
+      (choice.dimensions || []).forEach(dim => {
+        dimensionCounts[dim] = (dimensionCounts[dim] || 0) + 1;
+      });
+      feedbackBox.textContent = choice.feedback || '';
+
+      currentSegmentIndex++;
+      if (currentSegmentIndex >= currentScenario.segments.length) {
+        setTimeout(endCall, 1200);
+      } else {
+        setTimeout(playSegment, 1200);
+      }
+    }
+
+    function endCall() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      stopTimer();
+      callStatusEl.textContent = '통화 종료';
+      setTimeout(showResult, 600);
+    }
+
+    function getRiskLevel(rawScore) {
+      if (rawScore <= 60) {
+        return {
+          level: '위험',
+          cls: 'risk-danger',
+          desc: '0~60점: 보이스피싱에 매우 취약한 구간입니다. 실제 상황에서 즉시 상담과 교육이 필요합니다.'
+        };
+      } else if (rawScore <= 80) {
+        return {
+          level: '주의',
+          cls: 'risk-caution',
+          desc: '61~80점: 전반적으로 보통 수준이지만, 특정 상황에서 쉽게 흔들릴 수 있습니다.'
+        };
+      } else {
+        return {
+          level: '안전',
+          cls: 'risk-safe',
+          desc: '81~100점: 비교적 안전한 편이지만, 새로운 수법에 대비해 계속 경각심을 유지해야 합니다.'
+        };
+      }
+    }
+
+    function updateDimensionBars() {
+      const maxCount = 3; // 한 축당 최대 3회 정도라고 가정
+      barIds.forEach(dim => {
+        const count = dimensionCounts[dim] || 0;
+        let score = Math.round(Math.min(count, maxCount) / maxCount * 100);
+        const bar = document.getElementById('bar-' + dim);
+        const label = document.getElementById('bar-label-' + dim);
+        if (bar) bar.style.width = score + '%';
+        if (label) label.textContent = score + '점';
+      });
+    }
+
+    function buildVulnerabilitySummary() {
+      const riskDims = ['AUTH','TIME','EMO','ISO','TECH'];
+      const entries = riskDims
+        .map(dim => [dim, dimensionCounts[dim] || 0])
+        .filter(([,count]) => count > 0)
+        .sort((a,b) => b[1]-a[1]);
+
+      if (!entries.length) {
+        return '이번 통화에서는 뚜렷한 취약 유형이 크게 나타나지 않았습니다.\n그래도 항상 전화를 끊고 다시 확인하는 습관을 유지해 주세요.';
+      }
+
+      return entries.slice(0,3).map(([dim,count]) => {
+        const info = riskDimensions[dim];
+        const level = count >= 3 ? '높음' : count === 2 ? '보통' : '낮음';
+        return `ㆍ ${info.label} 취약도: ${level}\n  - ${info.message}`;
+      }).join('\n\n');
+    }
+
+    function buildSafetySummary() {
+      const safeCount = dimensionCounts['SAFE'] || 0;
+      if (!safeCount) {
+        return '전화를 끊고 다시 확인하는 안전 습관이 아직 충분히 드러나지 않았습니다.\n의심될 때는 반드시 통화를 끊고, 대표번호나 112를 통해 재확인해 주세요.';
+      }
+      const level = safeCount >= 3 ? '매우 좋음' : safeCount === 2 ? '보통' : '기초 수준';
+      return `이번 체험에서 안전한 선택을 총 ${safeCount}회 하셨습니다. (검증·차단 역량: ${level})\n${riskDimensions.SAFE.message}`;
+    }
+
+    function showResult() {
+      showScreen('result');
+
+      let raw = 100 - riskScore * 10;  // 질문 하나당 대략 10점 정도 감점
+      if (raw > 100) raw = 100;
+      if (raw < 0) raw = 0;
+
+      scoreEl.textContent = `${raw}점`;
+
+      const rl = getRiskLevel(raw);
+      riskLevelTextEl.textContent = rl.level;
+      riskPillEl.textContent = rl.level;
+      riskPillEl.className = 'risk-pill ' + rl.cls;
+      riskDescEl.textContent = rl.desc;
+
+      updateDimensionBars();
+      vulnerabilitySummaryEl.textContent = buildVulnerabilitySummary();
+      safetySummaryEl.textContent       = buildSafetySummary();
+    }
+
+    /* ==== 5. 벨소리 Web Audio ==== */
+    function startRingtone() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        ringOsc = audioCtx.createOscillator();
+        ringGain = audioCtx.createGain();
+        ringOsc.type = 'sine';
+        ringOsc.frequency.value = 800;
+        ringGain.gain.value = 0;
+        ringOsc.connect(ringGain).connect(audioCtx.destination);
+        ringOsc.start();
+
+        let on = false;
+        ringInterval = setInterval(() => {
+          on = !on;
+          if (ringGain) {
+            ringGain.gain.setTargetAtTime(on ? 0.25 : 0, audioCtx.currentTime, 0.01);
+          }
+        }, 600);
+      } catch (e) {
+        console.warn('벨소리 생성 실패:', e);
+      }
+    }
+
+    function stopRingtone() {
+      if (ringInterval) {
+        clearInterval(ringInterval);
+        ringInterval = null;
+      }
+      if (ringOsc) {
+        try {
+          ringOsc.stop();
+        } catch(e) {}
+        ringOsc.disconnect();
+        ringOsc = null;
+      }
+      if (ringGain) {
+        ringGain.disconnect();
+        ringGain = null;
+      }
+    }
+
+    /* ==== 6. 이벤트 바인딩 ==== */
+    // 시나리오 선택
+    document.querySelectorAll('#start-screen [data-scenario]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-scenario');
+        currentScenarioKey = key;
+        currentScenario = scenarios[key];
+        resetSimulation();
+        incomingNumberEl.textContent = currentScenario.number;
+        incomingNameEl.textContent = currentScenario.name;
+        startIncoming();
+      });
+    });
+
+    document.getElementById('accept-btn').addEventListener('click', startCall);
+    document.getElementById('decline-btn').addEventListener('click', () => {
+      resetSimulation();
+      showScreen('start');
+    });
+    document.getElementById('hangup-btn').addEventListener('click', () => {
+      endCall();
+    });
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      resetSimulation();
+      showScreen('start');
+    });
+
+    subtitleToggle.addEventListener('change', () => {
+      subtitleBox.textContent = subtitleToggle.checked ? currentScriptText : '';
+    });
+
+    // 초기 화면
+    showScreen('start');
+  </script>
+</body>
+</html>
